@@ -10,7 +10,7 @@ test:
 	$(PYTHON) -m pytest -q
 
 demo:
-	$(PYTHON) -m deploy_guard scan --path demo --format md --no-llm
+	$(PYTHON) -m deploy_guard scan --path demo --format md --no-llm || test $$? -eq 1
 
 docker-build:
 	docker build -t deploy-guard:local .

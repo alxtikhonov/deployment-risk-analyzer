@@ -25,6 +25,6 @@ def load_helm_chart(path: Path) -> list[dict[str, Any]]:
         except Exception:
             parsed = _fallback_parse(text)
         for doc in parsed:
-            doc["__file"] = str(f)
+            doc["__file"] = f.as_posix()
             docs.append(doc)
     return docs

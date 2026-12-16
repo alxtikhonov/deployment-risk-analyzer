@@ -3,11 +3,14 @@ name: deploy-guard
 on:
   pull_request:
 
+# The checked-in demo fixture is intentionally insecure (exit code 1), so this
+# workflow publishes the report without failing the check on findings. In a
+# repository with real infrastructure, fail the job on any non-zero exit code
+# (see docs/architecture.md) or point --path at that infrastructure.
 jobs:
   scan:
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: write
       contents: read
     steps:
       - uses: actions/checkout@v4
@@ -15,15 +18,34 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install
-        run: pip install -e .[dev]
+        run: pip install -e .
       - name: Scan
+        id: scan
         run: |
           mkdir -p artifacts
-          deploy-guard scan --path . --format both --output artifacts/report.json --no-llm || true
-      - name: Upload report
+          if deploy-guard scan --path . --format both --output artifacts/report.json --no-llm; then
+            code=0
+          else
+            code=$?
+          fi
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+      - name: Upload reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: deploy-guard-report
-          path: artifacts/report.json
+          path: |
+            artifacts/report.json
+            artifacts/report.md
+          if-no-files-found: warn
       - name: Job summary
-        run: cat artifacts/report.md >> $GITHUB_STEP_SUMMARY
+        if: always()
+        run: |
+          if [ -f artifacts/report.md ]; then
+            cat artifacts/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Fail on scan error
+        if: steps.scan.outputs.exit_code == '2'
+        run: |
+          echo "deploy-guard could not complete the scan (exit code 2). Check the action logs." >&2
+          exit 1

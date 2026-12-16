@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Deployment Risk Analyzer scan architecture</title>
+  <desc id="arch-desc">Terraform, Kubernetes YAML and Helm chart inputs pass through project detection and scanners into a rule engine, scoring and report generation. Outputs are JSON and Markdown reports plus a CI exit-code gate. An optional LLM enrichment path redacts the report before calling a provider and rebuilding the Markdown summary.</desc>
+  <defs>
+    <linearGradient id="arch-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1729"/>
+      <stop offset="1" stop-color="#08111f"/>
+    </linearGradient>
+    <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#6ea8d8"/>
+    </marker>
+    <marker id="arch-arrow-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#f0b35a"/>
+    </marker>
+    <style>
+      .t-title { font: 700 28px "Segoe UI", Arial, sans-serif; fill: #eef5ff; }
+      .t-sub { font: 400 14px "Segoe UI", Arial, sans-serif; fill: #86b6df; }
+      .t-legend { font: 400 12px "Segoe UI", Arial, sans-serif; fill: #93a9c4; }
+      .t-label { font: 600 11px "Segoe UI", Arial, sans-serif; fill: #7fa8cf; letter-spacing: 1.4px; }
+      .t-panel { font: 700 16px "Segoe UI", Arial, sans-serif; fill: #eaf3ff; }
+      .t-panel-sm { font: 700 14px "Segoe UI", Arial, sans-serif; fill: #eaf3ff; }
+      .t-body { font: 400 13px "Segoe UI", Arial, sans-serif; fill: #c4d6ea; }
+      .t-body-sm { font: 400 12px "Segoe UI", Arial, sans-serif; fill: #b3c8de; }
+      .t-gate { font: 400 11.5px "Segoe UI", Arial, sans-serif; fill: #dcc9c5; }
+      .t-mono { font: 400 13px Consolas, "Cascadia Mono", monospace; fill: #bfe0ff; }
+      .t-mono-sm { font: 400 12px Consolas, "Cascadia Mono", monospace; fill: #bfe0ff; }
+      .t-note { font: 400 12px "Segoe UI", Arial, sans-serif; fill: #8ea6c1; }
+      .panel { fill: #10243c; stroke: #2b5078; stroke-width: 1.4; rx: 10; }
+      .panel-input { fill: #11263f; stroke: #32618f; stroke-width: 1.4; rx: 9; }
+      .panel-llm { fill: #1b2333; stroke: #f0b35a; stroke-width: 1.4; stroke-dasharray: 7 5; rx: 10; }
+      .panel-gate { fill: #1d1a20; stroke: #e07a6a; stroke-width: 1.4; rx: 10; }
+      .panel-demo { fill: #0f2135; stroke: #23405f; stroke-width: 1.3; rx: 10; }
+      .line-solid { fill: none; stroke: #6ea8d8; stroke-width: 1.8; marker-end: url(#arch-arrow); }
+      .line-plain { fill: none; stroke: #4f80ad; stroke-width: 1.6; }
+      .line-dash { fill: none; stroke: #f0b35a; stroke-width: 1.7; stroke-dasharray: 6 5; marker-end: url(#arch-arrow-dash); }
+    </style>
+  </defs>
+
+  <rect width="1200" height="760" rx="18" fill="url(#arch-bg)"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#39a7e8"/>
+
+  <text x="48" y="56" class="t-title">Deployment Risk Analyzer — scan architecture</text>
+  <text x="48" y="82" class="t-sub">Deterministic static analysis pipeline behind <tspan font-family="Consolas, monospace">deploy-guard scan</tspan></text>
+  <text x="1152" y="56" text-anchor="end" class="t-legend">solid: deterministic path</text>
+  <text x="1152" y="76" text-anchor="end" class="t-legend">dashed: optional LLM enrichment</text>
+
+  <text x="48" y="128" class="t-label">INPUTS</text>
+  <rect x="48" y="145" width="210" height="58" class="panel-input"/>
+  <text x="68" y="170" class="t-panel-sm">Terraform (.tf)</text>
+  <text x="68" y="189" class="t-body-sm">HCL resources</text>
+
+  <rect x="48" y="215" width="210" height="58" class="panel-input"/>
+  <text x="68" y="240" class="t-panel-sm">Kubernetes YAML</text>
+  <text x="68" y="259" class="t-body-sm">manifests (.yaml / .yml)</text>
+
+  <rect x="48" y="285" width="210" height="58" class="panel-input"/>
+  <text x="68" y="310" class="t-panel-sm">Helm chart</text>
+  <text x="68" y="329" class="t-body-sm">Chart.yaml + templates/</text>
+
+  <path d="M258 174 L280 174 M258 244 L280 244 M258 314 L280 314 L280 174" class="line-plain"/>
+  <path d="M280 252 L300 252" class="line-solid"/>
+
+  <rect x="300" y="145" width="230" height="215" class="panel"/>
+  <text x="320" y="173" class="t-panel">Detection + scanners</text>
+  <text x="320" y="201" class="t-mono">detect_project_types()</text>
+  <text x="320" y="224" class="t-mono">load_k8s_yaml()</text>
+  <text x="320" y="247" class="t-mono">load_helm_chart()</text>
+  <text x="320" y="270" class="t-mono">load_terraform()</text>
+  <line x1="320" y1="285" x2="510" y2="285" stroke="#2b5078" stroke-width="1"/>
+  <text x="320" y="308" class="t-body"><tspan font-weight="700" fill="#eaf3ff">ScanContext</tspan></text>
+  <text x="320" y="328" class="t-body-sm">docs · tf_blocks · types_detected</text>
+  <text x="320" y="347" class="t-note">PyYAML + python-hcl2 (+ fallbacks)</text>
+
+  <path d="M530 252 L575 252" class="line-solid"/>
+
+  <rect x="575" y="145" width="230" height="215" class="panel"/>
+  <text x="595" y="173" class="t-panel">Rule engine</text>
+  <text x="595" y="201" class="t-mono">RuleRegistry.run(ctx)</text>
+  <text x="595" y="226" class="t-body"><tspan font-weight="700" fill="#eaf3ff">20 built-in rules</tspan></text>
+  <text x="595" y="248" class="t-body-sm">K8S-SEC / K8S-REL / K8S-SCALE</text>
+  <text x="595" y="269" class="t-body-sm">TF-SEC / TF-BLAST</text>
+  <text x="595" y="290" class="t-body-sm">SCH-001 / SCH-002</text>
+  <text x="595" y="318" class="t-mono">-&gt; list[Finding]</text>
+  <text x="595" y="342" class="t-note">rule_id · severity · impact · file</text>
+
+  <path d="M805 252 L850 252" class="line-solid"/>
+
+  <rect x="850" y="145" width="290" height="215" class="panel"/>
+  <text x="870" y="173" class="t-panel">Score + report</text>
+  <text x="870" y="201" class="t-mono">score = min(100, Σ impact)</text>
+  <text x="870" y="225" class="t-mono">pass = score &lt; threshold (70)</text>
+  <text x="870" y="249" class="t-mono">breakdown[category] += impact</text>
+  <text x="870" y="273" class="t-mono">build_report()</text>
+  <line x1="870" y1="288" x2="1120" y2="288" stroke="#2b5078" stroke-width="1"/>
+  <text x="870" y="310" class="t-body-sm">metadata: version 0.1, UTC timestamp</text>
+  <text x="870" y="330" class="t-body-sm">JSON payload is the source for Markdown</text>
+  <text x="870" y="348" class="t-note">Exit gate is evaluated by should_fail()</text>
+
+  <path d="M995 360 L995 382 L830 382 L830 650" class="line-plain"/>
+  <path d="M830 415 L850 415" class="line-solid"/>
+  <path d="M830 525 L850 525" class="line-solid"/>
+  <path d="M830 650 L850 650" class="line-solid"/>
+
+  <rect x="850" y="395" width="290" height="70" class="panel"/>
+  <text x="870" y="422" class="t-panel-sm">report.json</text>
+  <text x="870" y="444" class="t-body-sm">summary · breakdown · findings · llm</text>
+
+  <rect x="520" y="395" width="270" height="195" class="panel-llm"/>
+  <text x="540" y="423" class="t-panel-sm">Optional LLM enrichment</text>
+  <text x="540" y="449" class="t-mono-sm">disabled with --no-llm</text>
+  <text x="540" y="472" class="t-mono-sm">report JSON -&gt; redact_text()</text>
+  <text x="540" y="495" class="t-mono-sm">provider: dummy | openai | ollama</text>
+  <text x="540" y="518" class="t-mono-sm">-&gt; summary_text + mitigations</text>
+  <text x="540" y="541" class="t-mono-sm">re-render Markdown</text>
+  <text x="540" y="566" class="t-note">dummy is the default and uses no network</text>
+
+  <path d="M850 448 L790 448" class="line-dash"/>
+  <text x="820" y="442" text-anchor="middle" class="t-note">report</text>
+  <path d="M790 555 L850 555" class="line-dash"/>
+  <text x="820" y="549" text-anchor="middle" class="t-note">enriched</text>
+
+  <rect x="850" y="505" width="290" height="70" class="panel"/>
+  <text x="870" y="532" class="t-panel-sm">report.md</text>
+  <text x="870" y="554" class="t-body-sm">PR summary · top findings · checklist</text>
+
+  <rect x="850" y="615" width="290" height="80" class="panel-gate"/>
+  <text x="870" y="643" class="t-panel-sm">CI gate — exit code</text>
+  <text x="870" y="666" class="t-gate">1: score ≥ threshold or finding ≥ --fail-on</text>
+  <text x="870" y="685" class="t-gate">0: pass  ·  2: runtime / configuration error</text>
+
+  <rect x="48" y="400" width="430" height="200" class="panel-demo"/>
+  <text x="68" y="428" class="t-panel-sm">Checked-in demo fixture (examples/)</text>
+  <text x="68" y="456" class="t-body">4 files: Kubernetes manifest, Helm template, Terraform</text>
+  <text x="68" y="480" class="t-body">25 findings · 3 critical · 9 high · 13 medium</text>
+  <text x="68" y="504" class="t-body">Σ score_impact = 188 → score capped at 100</text>
+  <text x="68" y="528" class="t-body">threshold 70 → FAIL (exit code 1)</text>
+  <line x1="68" y1="542" x2="458" y2="542" stroke="#23405f" stroke-width="1"/>
+  <text x="68" y="563" class="t-body-sm">types_detected = [k8s, terraform]</text>
+  <text x="68" y="583" class="t-note">The demo's nested Helm template is scanned as Kubernetes YAML</text>
+
+  <text x="48" y="636" class="t-body-sm">Offline by default: no cloud credentials, no telemetry.</text>
+  <text x="48" y="656" class="t-body-sm">Network calls happen only when you select openai or ollama.</text>
+  <text x="48" y="676" class="t-body-sm">LLM output never changes the deterministic score or gate.</text>
+
+  <text x="48" y="734" class="t-note">Source: deploy_guard/service.py, scanners/, rules/core_rules.py, rules/engine.py, reporting/, llm/ · Workflow: .github/workflows/deploy-guard.yml</text>
+</svg>

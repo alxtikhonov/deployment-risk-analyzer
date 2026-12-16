@@ -1,5 +1,5 @@
 name: deploy-guard
-description: Composite action for deploy-guard scan
+description: Composite action for a deploy-guard scan (run after checkout in this repository)
 inputs:
   path:
     required: false
@@ -11,7 +11,7 @@ runs:
   using: composite
   steps:
     - shell: bash
-      run: pip install -e .[dev]
+      run: pip install -e .
     - shell: bash
       run: |
         mkdir -p artifacts

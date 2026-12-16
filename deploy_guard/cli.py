@@ -12,6 +12,17 @@ from deploy_guard.rules.core_rules import build_registry
 from deploy_guard.service import scan_path, should_fail
 
 
+def _echo(message: str, *, err: bool = False) -> None:
+    """Write to the console, degrading characters the output encoding cannot represent."""
+    try:
+        click.echo(message, err=err)
+    except UnicodeEncodeError:
+        stream = sys.stderr if err else sys.stdout
+        encoding = getattr(stream, "encoding", None) or "utf-8"
+        safe = message.encode(encoding, errors="replace").decode(encoding)
+        click.echo(safe, err=err)
+
+
 @click.group()
 def main() -> None:
     """deploy-guard CLI."""
@@ -32,14 +43,14 @@ def scan(path_: str, fmt: str, output: str, risk_threshold: int, no_llm: bool, l
         if fmt in {"json", "both"}:
             text = write_json(report, out)
             if fmt == "json":
-                click.echo(text)
+                _echo(text)
         if fmt in {"md", "both"}:
             if fmt == "both" and out:
                 out.with_suffix(".md").write_text(md, encoding="utf-8")
-            click.echo(md)
+            _echo(md)
         sys.exit(1 if should_fail(report, fail_on) else 0)
     except Exception as exc:
-        click.echo(f"deploy-guard error: {exc}", err=True)
+        _echo(f"deploy-guard error: {exc}", err=True)
         sys.exit(2)
 
 
@@ -47,7 +58,7 @@ def scan(path_: str, fmt: str, output: str, risk_threshold: int, no_llm: bool, l
 @click.option("--report", "report_path", required=True, type=click.Path(exists=True, dir_okay=False))
 def explain(report_path: str) -> None:
     data = json.loads(Path(report_path).read_text(encoding="utf-8"))
-    click.echo(build_markdown(data))
+    _echo(build_markdown(data))
 
 
 @main.group()
@@ -59,11 +70,11 @@ def rules() -> None:
 def list_rules() -> None:
     reg = build_registry()
     for r in reg.list_rules():
-        click.echo(f"{r.id}\t{r.severity.value}\t{r.category}\t{r.title}")
+        _echo(f"{r.id}\t{r.severity.value}\t{r.category}\t{r.title}")
 
 
 @rules.command("test")
 @click.option("--path", "path_", required=True, type=click.Path(exists=True, file_okay=False))
 def test_rules(path_: str) -> None:
     report, _ = scan_path(path_, llm_enabled=False)
-    click.echo(json.dumps({"findings": report["findings"], "score": report["summary"]["score"]}, indent=2))
+    _echo(json.dumps({"findings": report["findings"], "score": report["summary"]["score"]}, indent=2))

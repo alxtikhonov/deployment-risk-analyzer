@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-labelledby="proc-title proc-desc">
+  <title id="proc-title">Infrastructure change review workflow</title>
+  <desc id="proc-desc">A pull request changing Terraform, Kubernetes YAML or Helm templates triggers GitHub Actions. The workflow installs deploy-guard, scans the change, uploads JSON and Markdown reports, and appends the Markdown to the job summary. The checked-in workflow fails only on a scan error (exit 2); findings (exit 1) are published for review because the bundled demo is intentionally insecure. The author fixes findings, pushes, and the workflow runs again.</desc>
+  <defs>
+    <linearGradient id="proc-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1729"/>
+      <stop offset="1" stop-color="#08111f"/>
+    </linearGradient>
+    <marker id="proc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#6ea8d8"/>
+    </marker>
+    <marker id="proc-arrow-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#f0b35a"/>
+    </marker>
+    <style>
+      .p-title { font: 700 28px "Segoe UI", Arial, sans-serif; fill: #eef5ff; }
+      .p-sub { font: 400 14px "Segoe UI", Arial, sans-serif; fill: #86b6df; }
+      .p-label { font: 600 11px "Segoe UI", Arial, sans-serif; fill: #7fa8cf; letter-spacing: 1.4px; }
+      .p-card-title { font: 700 14px "Segoe UI", Arial, sans-serif; fill: #eaf3ff; }
+      .p-card-body { font: 400 11.5px "Segoe UI", Arial, sans-serif; fill: #b9cde2; }
+      .p-num { font: 700 13px "Segoe UI", Arial, sans-serif; fill: #07121f; }
+      .p-outcome-title { font: 700 16px "Segoe UI", Arial, sans-serif; }
+      .p-outcome-body { font: 400 12.5px "Segoe UI", Arial, sans-serif; fill: #c2d4e7; }
+      .p-note { font: 400 12px "Segoe UI", Arial, sans-serif; fill: #8ea6c1; }
+      .p-card { fill: #10243c; stroke: #2b5078; stroke-width: 1.4; rx: 11; }
+      .p-card-publish { fill: #0f2a2b; stroke: #2a7f78; stroke-width: 1.4; rx: 11; }
+      .p-card-gate { fill: #241d24; stroke: #a35d52; stroke-width: 1.4; rx: 11; }
+      .p-card-review { fill: #221f2c; stroke: #a7803f; stroke-width: 1.4; rx: 11; }
+      .p-pass { fill: #0e2820; stroke: #2bb673; stroke-width: 1.5; rx: 12; }
+      .p-fail { fill: #2a1a1c; stroke: #e07a6a; stroke-width: 1.5; rx: 12; }
+      .p-line { fill: none; stroke: #6ea8d8; stroke-width: 1.8; marker-end: url(#proc-arrow); }
+      .p-loop { fill: none; stroke: #f0b35a; stroke-width: 1.7; stroke-dasharray: 7 5; marker-end: url(#proc-arrow-dash); }
+    </style>
+  </defs>
+
+  <rect width="1200" height="600" rx="18" fill="url(#proc-bg)"/>
+  <rect x="0" y="0" width="1200" height="6" fill="#39a7e8"/>
+
+  <text x="48" y="52" class="p-title">Infrastructure change review with deployment-risk-analyzer</text>
+  <text x="48" y="78" class="p-sub">Pull-request workflow implemented in <tspan font-family="Consolas, monospace">.github/workflows/deploy-guard.yml</tspan></text>
+
+  <text x="45" y="116" class="p-label">PULL REQUEST WORKFLOW</text>
+
+  <rect x="45" y="136" width="170" height="184" class="p-card"/>
+  <circle cx="67" cy="162" r="14" fill="#39a7e8"/>
+  <text x="67" y="167" text-anchor="middle" class="p-num">1</text>
+  <text x="61" y="204" class="p-card-title">Open pull request</text>
+  <text x="61" y="229" class="p-card-body">Change to .tf, K8s YAML</text>
+  <text x="61" y="249" class="p-card-body">or Helm templates</text>
+  <text x="61" y="279" class="p-card-body">Triggers on pull_request</text>
+
+  <path d="M215 228 L233 228" class="p-line"/>
+
+  <rect x="233" y="136" width="170" height="184" class="p-card"/>
+  <circle cx="255" cy="162" r="14" fill="#39a7e8"/>
+  <text x="255" y="167" text-anchor="middle" class="p-num">2</text>
+  <text x="249" y="204" class="p-card-title">Install</text>
+  <text x="249" y="229" class="p-card-body">checkout@v4</text>
+  <text x="249" y="249" class="p-card-body">setup-python 3.12</text>
+  <text x="249" y="269" class="p-card-body">pip install -e .</text>
+
+  <path d="M403 228 L421 228" class="p-line"/>
+
+  <rect x="421" y="136" width="170" height="184" class="p-card"/>
+  <circle cx="443" cy="162" r="14" fill="#39a7e8"/>
+  <text x="443" y="167" text-anchor="middle" class="p-num">3</text>
+  <text x="437" y="204" class="p-card-title">Scan</text>
+  <text x="437" y="229" class="p-card-body">detect project types</text>
+  <text x="437" y="249" class="p-card-body">parse + 20 rules</text>
+  <text x="437" y="269" class="p-card-body">score + reports</text>
+  <text x="437" y="289" class="p-card-body">exit code 0 / 1 / 2</text>
+
+  <path d="M591 228 L609 228" class="p-line"/>
+
+  <rect x="609" y="136" width="170" height="184" class="p-card-publish"/>
+  <circle cx="631" cy="162" r="14" fill="#39bfa5"/>
+  <text x="631" y="167" text-anchor="middle" class="p-num">4</text>
+  <text x="625" y="204" class="p-card-title">Publish</text>
+  <text x="625" y="229" class="p-card-body">upload report.json</text>
+  <text x="625" y="249" class="p-card-body">upload report.md</text>
+  <text x="625" y="269" class="p-card-body">append job summary</text>
+
+  <path d="M779 228 L797 228" class="p-line"/>
+
+  <rect x="797" y="136" width="170" height="184" class="p-card-gate"/>
+  <circle cx="819" cy="162" r="14" fill="#e07a6a"/>
+  <text x="819" y="167" text-anchor="middle" class="p-num">5</text>
+  <text x="813" y="204" class="p-card-title">Triage</text>
+  <text x="813" y="229" class="p-card-body">exit 0 -&gt; no findings</text>
+  <text x="813" y="249" class="p-card-body">exit 1 -&gt; findings</text>
+  <text x="813" y="269" class="p-card-body">exit 2 -&gt; check fails</text>
+  <text x="813" y="289" class="p-card-body">reports kept on failure</text>
+
+  <path d="M967 228 L985 228" class="p-line"/>
+
+  <rect x="985" y="136" width="170" height="184" class="p-card-review"/>
+  <circle cx="1007" cy="162" r="14" fill="#f0b35a"/>
+  <text x="1007" y="167" text-anchor="middle" class="p-num">6</text>
+  <text x="1001" y="204" class="p-card-title">Review &amp; iterate</text>
+  <text x="1001" y="229" class="p-card-body">read findings + refs</text>
+  <text x="1001" y="249" class="p-card-body">fix, commit, push</text>
+  <text x="1001" y="269" class="p-card-body">workflow re-runs</text>
+
+  <path d="M1070 320 L1070 362 L130 362 L130 324" class="p-loop"/>
+  <text x="600" y="353" text-anchor="middle" class="p-note">fix findings and push -&gt; new workflow run</text>
+
+  <rect x="45" y="394" width="535" height="122" class="p-pass"/>
+  <text x="65" y="425" class="p-outcome-title" fill="#7fe0b0">Check passes — reports published</text>
+  <text x="65" y="450" class="p-outcome-body">Exit 0: clean scan. Exit 1: findings are published for review; this</text>
+  <text x="65" y="471" class="p-outcome-body">repository's demo is intentionally insecure, so its workflow stays green.</text>
+  <text x="65" y="495" class="p-outcome-body">Point --path at real infrastructure to make findings fail your own check.</text>
+
+  <rect x="620" y="394" width="535" height="122" class="p-fail"/>
+  <text x="640" y="425" class="p-outcome-title" fill="#ff9c8c">Check fails — scan error (exit 2)</text>
+  <text x="640" y="450" class="p-outcome-body">Unexpected error: missing input directory, invalid invocation, or</text>
+  <text x="640" y="471" class="p-outcome-body">configuration problem. Reports may be absent; check the action logs.</text>
+  <text x="640" y="495" class="p-outcome-body">CLI gate itself fails on exit 1 too; the checked-in workflow does not.</text>
+
+  <text x="48" y="550" class="p-note">Workflow: .github/workflows/deploy-guard.yml (report-only for the bundled demo). Local action: .github/actions/deploy-guard/action.yml.</text>
+  <text x="48" y="572" class="p-note">Exit codes: 0 = gate passed, 1 = score ≥ threshold or finding ≥ --fail-on, 2 = runtime/configuration error.</text>
+</svg>

@@ -1,0 +1,438 @@
+{
+  "metadata": {
+    "scanned_paths": [
+      "demo"
+    ],
+    "types_detected": [
+      "k8s",
+      "terraform"
+    ],
+    "version": "0.1",
+    "timestamp": "2026-12-16T08:40:22.312574+00:00"
+  },
+  "summary": {
+    "score": 100,
+    "threshold": 70,
+    "pass": false,
+    "duration_ms": 388
+  },
+  "breakdown": {
+    "Kubernetes Security": 55,
+    "Kubernetes Reliability": 46,
+    "Kubernetes Scalability": 24,
+    "Supply Chain / CI Hygiene": 33,
+    "Terraform Security": 30
+  },
+  "findings": [
+    {
+      "rule_id": "K8S-SEC-001",
+      "title": "Container runs as root",
+      "severity": "high",
+      "category": "Kubernetes Security",
+      "score_impact": 10,
+      "description": "running as root",
+      "remediation": "Set runAsNonRoot=true",
+      "references": [
+        "https://kubernetes.io/docs/concepts/security/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "insecure-app",
+      "message": "runAsNonRoot is not true"
+    },
+    {
+      "rule_id": "K8S-SEC-001",
+      "title": "Container runs as root",
+      "severity": "high",
+      "category": "Kubernetes Security",
+      "score_impact": 10,
+      "description": "running as root",
+      "remediation": "Set runAsNonRoot=true",
+      "references": [
+        "https://kubernetes.io/docs/concepts/security/"
+      ],
+      "file": "demo/helm/templates/deployment.yaml",
+      "line": null,
+      "resource": "helm-app",
+      "message": "runAsNonRoot is not true"
+    },
+    {
+      "rule_id": "K8S-SEC-002",
+      "title": "Privileged container",
+      "severity": "critical",
+      "category": "Kubernetes Security",
+      "score_impact": 15,
+      "description": "privileged true",
+      "remediation": "Disable privileged mode",
+      "references": [
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "insecure-app",
+      "message": "container privileged=true"
+    },
+    {
+      "rule_id": "K8S-SEC-003",
+      "title": "Service account token automount",
+      "severity": "medium",
+      "category": "Kubernetes Security",
+      "score_impact": 6,
+      "description": "token automount",
+      "remediation": "Set automountServiceAccountToken=false",
+      "references": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "insecure-app",
+      "message": "automountServiceAccountToken not disabled"
+    },
+    {
+      "rule_id": "K8S-SEC-003",
+      "title": "Service account token automount",
+      "severity": "medium",
+      "category": "Kubernetes Security",
+      "score_impact": 6,
+      "description": "token automount",
+      "remediation": "Set automountServiceAccountToken=false",
+      "references": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/"
+      ],
+      "file": "demo/helm/templates/deployment.yaml",
+      "line": null,
+      "resource": "helm-app",
+      "message": "automountServiceAccountToken not disabled"
+    },
+    {
+      "rule_id": "K8S-SEC-004",
+      "title": "Ingress without TLS",
+      "severity": "high",
+      "category": "Kubernetes Security",
+      "score_impact": 8,
+      "description": "no tls",
+      "remediation": "Configure TLS section",
+      "references": [
+        "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "app-ingress",
+      "message": "Ingress has no TLS"
+    },
+    {
+      "rule_id": "K8S-REL-001",
+      "title": "Missing readiness probe",
+      "severity": "high",
+      "category": "Kubernetes Reliability",
+      "score_impact": 8,
+      "description": "no readiness",
+      "remediation": "Add readinessProbe",
+      "references": [
+        "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "insecure-app",
+      "message": "No readinessProbe in pod spec"
+    },
+    {
+      "rule_id": "K8S-REL-001",
+      "title": "Missing readiness probe",
+      "severity": "high",
+      "category": "Kubernetes Reliability",
+      "score_impact": 8,
+      "description": "no readiness",
+      "remediation": "Add readinessProbe",
+      "references": [
+        "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+      ],
+      "file": "demo/helm/templates/deployment.yaml",
+      "line": null,
+      "resource": "helm-app",
+      "message": "No readinessProbe in pod spec"
+    },
+    {
+      "rule_id": "K8S-REL-002",
+      "title": "Missing liveness probe",
+      "severity": "medium",
+      "category": "Kubernetes Reliability",
+      "score_impact": 6,
+      "description": "no liveness",
+      "remediation": "Add livenessProbe",
+      "references": [
+        "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "insecure-app",
+      "message": "No livenessProbe in pod spec"
+    },
+    {
+      "rule_id": "K8S-REL-002",
+      "title": "Missing liveness probe",
+      "severity": "medium",
+      "category": "Kubernetes Reliability",
+      "score_impact": 6,
+      "description": "no liveness",
+      "remediation": "Add livenessProbe",
+      "references": [
+        "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+      ],
+      "file": "demo/helm/templates/deployment.yaml",
+      "line": null,
+      "resource": "helm-app",
+      "message": "No livenessProbe in pod spec"
+    },
+    {
+      "rule_id": "K8S-REL-003",
+      "title": "No PodDisruptionBudget",
+      "severity": "medium",
+      "category": "Kubernetes Reliability",
+      "score_impact": 5,
+      "description": "no pdb",
+      "remediation": "Add PDB",
+      "references": [
+        "https://kubernetes.io/docs/tasks/run-application/configure-pdb/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "insecure-app",
+      "message": "No PDB found for workload"
+    },
+    {
+      "rule_id": "K8S-REL-003",
+      "title": "No PodDisruptionBudget",
+      "severity": "medium",
+      "category": "Kubernetes Reliability",
+      "score_impact": 5,
+      "description": "no pdb",
+      "remediation": "Add PDB",
+      "references": [
+        "https://kubernetes.io/docs/tasks/run-application/configure-pdb/"
+      ],
+      "file": "demo/helm/templates/deployment.yaml",
+      "line": null,
+      "resource": "helm-app",
+      "message": "No PDB found for workload"
+    },
+    {
+      "rule_id": "K8S-REL-004",
+      "title": "Single replica",
+      "severity": "medium",
+      "category": "Kubernetes Reliability",
+      "score_impact": 4,
+      "description": "single replica",
+      "remediation": "Use >=2 replicas",
+      "references": [
+        "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "insecure-app",
+      "message": "replicas < 2"
+    },
+    {
+      "rule_id": "K8S-REL-004",
+      "title": "Single replica",
+      "severity": "medium",
+      "category": "Kubernetes Reliability",
+      "score_impact": 4,
+      "description": "single replica",
+      "remediation": "Use >=2 replicas",
+      "references": [
+        "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+      ],
+      "file": "demo/helm/templates/deployment.yaml",
+      "line": null,
+      "resource": "helm-app",
+      "message": "replicas < 2"
+    },
+    {
+      "rule_id": "K8S-SCALE-001",
+      "title": "No CPU requests/limits",
+      "severity": "high",
+      "category": "Kubernetes Scalability",
+      "score_impact": 8,
+      "description": "no resources",
+      "remediation": "Define resources.requests and resources.limits",
+      "references": [
+        "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "insecure-app",
+      "message": "resources block missing"
+    },
+    {
+      "rule_id": "K8S-SCALE-001",
+      "title": "No CPU requests/limits",
+      "severity": "high",
+      "category": "Kubernetes Scalability",
+      "score_impact": 8,
+      "description": "no resources",
+      "remediation": "Define resources.requests and resources.limits",
+      "references": [
+        "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+      ],
+      "file": "demo/helm/templates/deployment.yaml",
+      "line": null,
+      "resource": "helm-app",
+      "message": "resources block missing"
+    },
+    {
+      "rule_id": "K8S-SCALE-002",
+      "title": "No HPA",
+      "severity": "medium",
+      "category": "Kubernetes Scalability",
+      "score_impact": 4,
+      "description": "no hpa",
+      "remediation": "Add HorizontalPodAutoscaler",
+      "references": [
+        "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "insecure-app",
+      "message": "Workload has no matching HPA"
+    },
+    {
+      "rule_id": "K8S-SCALE-002",
+      "title": "No HPA",
+      "severity": "medium",
+      "category": "Kubernetes Scalability",
+      "score_impact": 4,
+      "description": "no hpa",
+      "remediation": "Add HorizontalPodAutoscaler",
+      "references": [
+        "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+      ],
+      "file": "demo/helm/templates/deployment.yaml",
+      "line": null,
+      "resource": "helm-app",
+      "message": "Workload has no matching HPA"
+    },
+    {
+      "rule_id": "K8S-SCALE-003",
+      "title": "Image tag latest",
+      "severity": "high",
+      "category": "Supply Chain / CI Hygiene",
+      "score_impact": 8,
+      "description": "latest tag",
+      "remediation": "Pin image version",
+      "references": [
+        "https://kubernetes.io/docs/concepts/containers/images/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "insecure-app",
+      "message": "image uses :latest"
+    },
+    {
+      "rule_id": "K8S-SCALE-003",
+      "title": "Image tag latest",
+      "severity": "high",
+      "category": "Supply Chain / CI Hygiene",
+      "score_impact": 8,
+      "description": "latest tag",
+      "remediation": "Pin image version",
+      "references": [
+        "https://kubernetes.io/docs/concepts/containers/images/"
+      ],
+      "file": "demo/helm/templates/deployment.yaml",
+      "line": null,
+      "resource": "helm-app",
+      "message": "image uses :latest"
+    },
+    {
+      "rule_id": "K8S-SCALE-004",
+      "title": "Image digest not pinned",
+      "severity": "medium",
+      "category": "Supply Chain / CI Hygiene",
+      "score_impact": 5,
+      "description": "no digest",
+      "remediation": "Use image@sha256",
+      "references": [
+        "https://slsa.dev/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "insecure-app",
+      "message": "image not pinned by digest"
+    },
+    {
+      "rule_id": "K8S-SCALE-004",
+      "title": "Image digest not pinned",
+      "severity": "medium",
+      "category": "Supply Chain / CI Hygiene",
+      "score_impact": 5,
+      "description": "no digest",
+      "remediation": "Use image@sha256",
+      "references": [
+        "https://slsa.dev/"
+      ],
+      "file": "demo/helm/templates/deployment.yaml",
+      "line": null,
+      "resource": "helm-app",
+      "message": "image not pinned by digest"
+    },
+    {
+      "rule_id": "TF-SEC-001",
+      "title": "Public S3 bucket",
+      "severity": "critical",
+      "category": "Terraform Security",
+      "score_impact": 15,
+      "description": "public s3",
+      "remediation": "Set ACL private and block public access",
+      "references": [
+        "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket"
+      ],
+      "file": "demo/tf/main.tf",
+      "line": null,
+      "resource": "aws_s3_bucket",
+      "message": "bucket ACL appears public"
+    },
+    {
+      "rule_id": "TF-SEC-002",
+      "title": "Open security group",
+      "severity": "critical",
+      "category": "Terraform Security",
+      "score_impact": 15,
+      "description": "0.0.0.0/0",
+      "remediation": "Restrict ingress CIDRs",
+      "references": [
+        "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group"
+      ],
+      "file": "demo/tf/main.tf",
+      "line": null,
+      "resource": "aws_security_group",
+      "message": "Ingress allows 0.0.0.0/0"
+    },
+    {
+      "rule_id": "SCH-002",
+      "title": "K8s Secret manifest present",
+      "severity": "medium",
+      "category": "Supply Chain / CI Hygiene",
+      "score_impact": 7,
+      "description": "secret manifest",
+      "remediation": "Use external secret manager",
+      "references": [
+        "https://kubernetes.io/docs/concepts/configuration/secret/"
+      ],
+      "file": "demo/k8s/deployment.yaml",
+      "line": null,
+      "resource": "raw-secret",
+      "message": "Raw Secret manifest detected"
+    }
+  ],
+  "redaction": {
+    "enabled": false,
+    "replacements_count": 0
+  },
+  "llm": {
+    "enabled": false,
+    "provider": "dummy",
+    "summary_text": "",
+    "mitigations": []
+  }
+}
