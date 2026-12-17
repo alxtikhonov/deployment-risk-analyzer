@@ -209,7 +209,10 @@ deploy-guard scan --path . --format both --output artifacts/report.json --no-llm
 With `--format both`, the JSON goes to `artifacts/report.json` and the Markdown
 to `artifacts/report.md`. `--format json` echoes JSON to stdout as well as
 writing `--output`; `--format md` echoes Markdown and does not write a file from
-`--output`.
+`--output`. `--format sarif` emits a SARIF 2.1.0 document for code-scanning
+ingestion (one rule per rule ID, `error`/`warning`/`note` levels from the
+finding severity, `security-severity` in rule properties), echoing it to stdout
+and writing `--output` when given.
 
 ### Make targets
 
@@ -227,7 +230,7 @@ has a different name, for example `make PYTHON=python test`.
 ### CLI commands
 
 ```text
-deploy-guard scan --path <dir> [--format json|md|both] [--output <file>]
+deploy-guard scan --path <dir> [--format json|md|sarif|both] [--output <file>]
                   [--risk-threshold 70] [--no-llm]
                   [--llm-provider openai|ollama|dummy]
                   [--fail-on low|medium|high]
@@ -404,7 +407,8 @@ integration tests.
 - **Workflow scope.** The checked-in `deploy-guard` workflow publishes reports
   but does not fail on findings (only on scan errors) because the demo is
   insecure. It scans the whole repository checkout, not just changed files, and
-  it does not post inline PR comments or SARIF.
+  it does not post inline PR comments; a SARIF report is available from
+  `--format sarif` for manual code-scanning upload.
 - **CLI/output quirks.** `--format md` with `--output` does not write a Markdown
   file; `--format json` echoes JSON even when writing `--output`; the parent
   directory of `--output` must already exist. When a legacy console cannot
@@ -425,8 +429,8 @@ integration tests.
 - Add Terraform plan JSON diff analysis and PR-diff-scoped scanning.
 - Render Helm charts with `helm template`/values merging and discover nested
   charts.
-- Add OPA/Rego policy-pack support, SARIF export, and inline pull-request
-  comments with GitHub Checks integration.
+- Add OPA/Rego policy-pack support and inline pull-request comments with
+  GitHub Checks integration.
 - Expand rules for additional Kubernetes kinds, cloud providers, and supply-chain
   checks; add baselines and per-resource suppression.
 - Wire external rule loading through the existing entry-point helper and

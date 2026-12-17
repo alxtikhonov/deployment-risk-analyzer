@@ -8,6 +8,7 @@ import click
 
 from deploy_guard.reporting.json_report import write_json
 from deploy_guard.reporting.markdown_report import build_markdown
+from deploy_guard.reporting.sarif_report import write_sarif
 from deploy_guard.rules.core_rules import build_registry
 from deploy_guard.service import scan_path, should_fail
 
@@ -30,7 +31,7 @@ def main() -> None:
 
 @main.command()
 @click.option("--path", "path_", required=True, type=click.Path(exists=True, file_okay=False))
-@click.option("--format", "fmt", type=click.Choice(["json", "md", "both"]), default="both")
+@click.option("--format", "fmt", type=click.Choice(["json", "md", "sarif", "both"]), default="both")
 @click.option("--output", type=click.Path(dir_okay=False), default="")
 @click.option("--risk-threshold", default=70, type=int)
 @click.option("--no-llm", is_flag=True, default=False)
@@ -40,13 +41,15 @@ def scan(path_: str, fmt: str, output: str, risk_threshold: int, no_llm: bool, l
     try:
         report, md = scan_path(path_, threshold=risk_threshold, llm_enabled=not no_llm, llm_provider=llm_provider)
         out = Path(output) if output else None
-        if fmt in {"json", "both"}:
-            text = write_json(report, out)
-            if fmt == "json":
-                _echo(text)
-        if fmt in {"md", "both"}:
-            if fmt == "both" and out:
-                out.with_suffix(".md").write_text(md, encoding="utf-8")
+        if fmt == "json":
+            _echo(write_json(report, out))
+        elif fmt == "sarif":
+            _echo(write_sarif(report, out))
+        elif fmt in {"md", "both"}:
+            if fmt == "both":
+                write_json(report, out)
+                if out:
+                    out.with_suffix(".md").write_text(md, encoding="utf-8")
             _echo(md)
         sys.exit(1 if should_fail(report, fail_on) else 0)
     except Exception as exc:

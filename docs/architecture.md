@@ -67,6 +67,8 @@ The order below mirrors `scan_path()` in `deploy_guard/service.py`.
 ### Output behaviour
 
 - `--format json` writes JSON to `--output` when supplied, and also echoes it.
+- `--format sarif` renders the same report as SARIF 2.1.0 via
+  `reporting/sarif_report.py`, writing `--output` when supplied and echoing it.
 - `--format md` echoes Markdown; `--output` is only used for the Markdown file
   in `--format both` mode, where the file name is the output JSON path with a
   `.md` suffix.
