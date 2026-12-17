@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections import defaultdict
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -77,3 +78,54 @@ def should_fail(report: dict[str, Any], fail_on: str) -> bool:
         if SEV_ORDER[str(f["severity"])] >= lvl:
             return True
     return False
+
+
+def _finding_identity(finding: dict[str, Any]) -> tuple[str, str, str, str]:
+    return (
+        str(finding.get("rule_id", "")),
+        str(finding.get("file", "")),
+        str(finding.get("resource", "")),
+        str(finding.get("message", "")),
+    )
+
+
+def load_baseline(path: str | Path) -> list[dict[str, Any]]:
+    """Load the findings list from a previous JSON report."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or "findings" not in data:
+        raise ValueError(f"baseline {path} is not a deploy-guard JSON report")
+    findings = data["findings"]
+    if not isinstance(findings, list):
+        raise ValueError(f"baseline {path} has no findings list")
+    return findings
+
+
+def apply_baseline(
+    report: dict[str, Any], baseline_findings: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Suppress findings already present in the baseline and rescore the report.
+
+    A finding matches the baseline on (rule_id, file, resource, message), so a
+    reworded or newly appearing issue is still reported. The score, category
+    breakdown and pass flag are recomputed from the remaining findings.
+    """
+    known = {_finding_identity(f) for f in baseline_findings}
+    kept: list[dict[str, Any]] = []
+    suppressed = 0
+    for finding in report.get("findings", []):
+        if _finding_identity(finding) in known:
+            suppressed += 1
+        else:
+            kept.append(finding)
+
+    total = min(100, sum(int(f.get("score_impact", 0)) for f in kept))
+    by_category: dict[str, int] = defaultdict(int)
+    for finding in kept:
+        by_category[str(finding.get("category", ""))] += int(finding.get("score_impact", 0))
+
+    report["findings"] = kept
+    report["breakdown"] = dict(by_category)
+    report["summary"]["score"] = total
+    report["summary"]["pass"] = total < int(report["summary"]["threshold"])
+    report["baseline"] = {"suppressed": suppressed, "total": len(kept) + suppressed}
+    return report

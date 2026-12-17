@@ -214,6 +214,12 @@ ingestion (one rule per rule ID, `error`/`warning`/`note` levels from the
 finding severity, `security-severity` in rule properties), echoing it to stdout
 and writing `--output` when given.
 
+`--baseline <report.json>` takes a previous JSON report and suppresses the findings
+that match it on rule, file, resource and message. The score, category breakdown and
+gate are recomputed from the remaining findings, and the report records
+`baseline.suppressed`; use it to adopt the scanner on an existing repository without
+failing the gate on the first run.
+
 ### Make targets
 
 ```bash
@@ -231,6 +237,7 @@ has a different name, for example `make PYTHON=python test`.
 
 ```text
 deploy-guard scan --path <dir> [--format json|md|sarif|both] [--output <file>]
+                  [--baseline <report.json>]
                   [--risk-threshold 70] [--no-llm]
                   [--llm-provider openai|ollama|dummy]
                   [--fail-on low|medium|high]
@@ -240,8 +247,8 @@ deploy-guard rules test --path <dir>
 ```
 
 `--risk-threshold` defaults to 70, `--fail-on` defaults to `high`, and the
-provider defaults to `dummy`. A scan fails when `score >= threshold` **or** any
-finding's severity is at or above `--fail-on`.
+provider defaults to `dummy`; `--baseline` is optional. A scan fails when
+`score >= threshold` **or** any finding's severity is at or above `--fail-on`.
 
 ### Optional LLM summary
 
@@ -432,7 +439,7 @@ integration tests.
 - Add OPA/Rego policy-pack support and inline pull-request comments with
   GitHub Checks integration.
 - Expand rules for additional Kubernetes kinds, cloud providers, and supply-chain
-  checks; add baselines and per-resource suppression.
+  checks; add per-resource inline suppression.
 - Wire external rule loading through the existing entry-point helper and
   document a stable rule API.
 - Strengthen redaction with entropy checks and allowlists, and add provider

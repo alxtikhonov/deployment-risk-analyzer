@@ -10,7 +10,7 @@ from deploy_guard.reporting.json_report import write_json
 from deploy_guard.reporting.markdown_report import build_markdown
 from deploy_guard.reporting.sarif_report import write_sarif
 from deploy_guard.rules.core_rules import build_registry
-from deploy_guard.service import scan_path, should_fail
+from deploy_guard.service import apply_baseline, load_baseline, scan_path, should_fail
 
 
 def _echo(message: str, *, err: bool = False) -> None:
@@ -33,13 +33,18 @@ def main() -> None:
 @click.option("--path", "path_", required=True, type=click.Path(exists=True, file_okay=False))
 @click.option("--format", "fmt", type=click.Choice(["json", "md", "sarif", "both"]), default="both")
 @click.option("--output", type=click.Path(dir_okay=False), default="")
+@click.option("--baseline", "baseline", type=click.Path(exists=True, dir_okay=False), default=None)
 @click.option("--risk-threshold", default=70, type=int)
 @click.option("--no-llm", is_flag=True, default=False)
 @click.option("--llm-provider", type=click.Choice(["openai", "ollama", "dummy"]), default="dummy")
 @click.option("--fail-on", type=click.Choice(["low", "medium", "high"]), default="high")
-def scan(path_: str, fmt: str, output: str, risk_threshold: int, no_llm: bool, llm_provider: str, fail_on: str) -> None:
+def scan(path_: str, fmt: str, output: str, baseline: str | None, risk_threshold: int, no_llm: bool, llm_provider: str, fail_on: str) -> None:
     try:
         report, md = scan_path(path_, threshold=risk_threshold, llm_enabled=not no_llm, llm_provider=llm_provider)
+        if baseline:
+            apply_baseline(report, load_baseline(baseline))
+            report["baseline"]["file"] = baseline
+            md = build_markdown(report)
         out = Path(output) if output else None
         if fmt == "json":
             _echo(write_json(report, out))
