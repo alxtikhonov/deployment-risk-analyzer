@@ -5,7 +5,7 @@
 [![CI](https://github.com/alxtikhonov/deployment-risk-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/alxtikhonov/deployment-risk-analyzer/actions/workflows/ci.yml)
 [![deploy-guard workflow](https://github.com/alxtikhonov/deployment-risk-analyzer/actions/workflows/deploy-guard.yml/badge.svg)](https://github.com/alxtikhonov/deployment-risk-analyzer/actions/workflows/deploy-guard.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Deployment Risk Analyzer** (CLI: `deploy-guard`) statically reviews
 Terraform, Kubernetes, and Helm changes and produces a risk score, a findings
@@ -442,4 +442,4 @@ integration tests.
 
 ## License
 
-Apache License 2.0. See [`LICENSE`](LICENSE).
+MIT License. See [`LICENSE`](LICENSE).
