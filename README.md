@@ -192,27 +192,27 @@ python -m deploy_guard scan --path demo --format md --no-llm
 ```
 
 The last command prints the report and exits with code 1 because the demo has
-findings. To create both report files (the `examples/` directory must exist):
+findings. To create both report files:
 
 ```bash
-mkdir -p examples
 python -m deploy_guard scan --path demo --format both --output examples/demo-report.json --no-llm
 ```
 
 Write to a separate artifacts directory in CI:
 
 ```bash
-mkdir -p artifacts
 deploy-guard scan --path . --format both --output artifacts/report.json --no-llm
 ```
 
 With `--format both`, the JSON goes to `artifacts/report.json` and the Markdown
-to `artifacts/report.md`. `--format json` echoes JSON to stdout as well as
-writing `--output`; `--format md` echoes Markdown and does not write a file from
-`--output`. `--format sarif` emits a SARIF 2.1.0 document for code-scanning
-ingestion (one rule per rule ID, `error`/`warning`/`note` levels from the
-finding severity, `security-severity` in rule properties), echoing it to stdout
-and writing `--output` when given.
+to `artifacts/report.md`. When `--output` is given, reports are written to files
+and stdout contains only a short `Wrote ... report to ...` confirmation;
+without `--output`, `json`, `md` and `sarif` echo their report and `both`
+echoes Markdown. `--format md --output report.md` writes Markdown to that path,
+and parent directories are created automatically. `--format sarif` emits a
+SARIF 2.1.0 document for code-scanning ingestion (one rule per rule ID,
+`error`/`warning`/`note` levels from the finding severity, `security-severity`
+in rule properties) and follows the same `--output` rules.
 
 `--baseline <report.json>` takes a previous JSON report and suppresses the findings
 that match it on rule, file, resource and message. The score, category breakdown and
@@ -416,11 +416,10 @@ integration tests.
   insecure. It scans the whole repository checkout, not just changed files, and
   it does not post inline PR comments; a SARIF report is available from
   `--format sarif` for manual code-scanning upload.
-- **CLI/output quirks.** `--format md` with `--output` does not write a Markdown
-  file; `--format json` echoes JSON even when writing `--output`; the parent
-  directory of `--output` must already exist. When a legacy console cannot
-  encode a character, the CLI replaces it (for example, the ❌ marker may print
-  as `?`); report files remain UTF-8.
+- **CLI/output quirks.** When a legacy console cannot encode a character, the
+  CLI replaces it (for example, the ❌ marker may print as `?`); report files
+  remain UTF-8. `--output` now works for every report format and creates parent
+  directories automatically.
 - **Extension and automation gaps.** External rule entry points are discovered
   by a helper but not loaded into the registry; there is no published reusable
   action or hosted demo; and the composite action assumes a local repository

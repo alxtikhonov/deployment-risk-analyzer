@@ -66,15 +66,15 @@ The order below mirrors `scan_path()` in `deploy_guard/service.py`.
 
 ### Output behaviour
 
-- `--format json` writes JSON to `--output` when supplied, and also echoes it.
-- `--format sarif` renders the same report as SARIF 2.1.0 via
-  `reporting/sarif_report.py`, writing `--output` when supplied and echoing it.
-- `--format md` echoes Markdown; `--output` is only used for the Markdown file
-  in `--format both` mode, where the file name is the output JSON path with a
-  `.md` suffix.
-- `--format both --output artifacts/report.json` therefore writes
-  `artifacts/report.json` and `artifacts/report.md`. The parent directory must
-  already exist.
+- With `--output`, every format writes its report to that path:
+  `--format json` writes JSON, `--format md` writes Markdown, `--format sarif`
+  writes SARIF 2.1.0 via `reporting/sarif_report.py`, and
+  `--format both --output artifacts/report.json` writes both
+  `artifacts/report.json` and `artifacts/report.md`.
+- Parent directories are created automatically. Stdout then carries only short
+  `Wrote <format> report to <path>` confirmations, not the report content.
+- Without `--output`, `json`, `md` and `sarif` echo their report to stdout and
+  `both` echoes Markdown.
 
 ## Scoring and the CI gate
 

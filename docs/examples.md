@@ -105,7 +105,7 @@ Each finding carries `rule_id`, `title`, `severity`, `category`,
 # Human-readable list of the 20 built-in rules
 python -m deploy_guard rules list
 
-# JSON-only output (prints to stdout and, if given, writes --output)
+# JSON-only output (instead of echoing, --output writes the report to a file)
 python -m deploy_guard scan --path demo --format json --no-llm
 
 # Re-render Markdown from a saved JSON report

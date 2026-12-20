@@ -46,16 +46,35 @@ def scan(path_: str, fmt: str, output: str, baseline: str | None, risk_threshold
             report["baseline"]["file"] = baseline
             md = build_markdown(report)
         out = Path(output) if output else None
+        if out is not None:
+            out.parent.mkdir(parents=True, exist_ok=True)
         if fmt == "json":
-            _echo(write_json(report, out))
+            text = write_json(report, out)
+            if out is None:
+                _echo(text)
+            else:
+                _echo(f"Wrote JSON report to {out}")
         elif fmt == "sarif":
-            _echo(write_sarif(report, out))
-        elif fmt in {"md", "both"}:
-            if fmt == "both":
+            text = write_sarif(report, out)
+            if out is None:
+                _echo(text)
+            else:
+                _echo(f"Wrote SARIF report to {out}")
+        elif fmt == "both":
+            if out is None:
+                _echo(md)
+            else:
+                md_path = out.with_suffix(".md")
                 write_json(report, out)
-                if out:
-                    out.with_suffix(".md").write_text(md, encoding="utf-8")
-            _echo(md)
+                md_path.write_text(md, encoding="utf-8")
+                _echo(f"Wrote JSON report to {out}")
+                _echo(f"Wrote Markdown report to {md_path}")
+        elif fmt == "md":
+            if out is None:
+                _echo(md)
+            else:
+                out.write_text(md, encoding="utf-8")
+                _echo(f"Wrote Markdown report to {out}")
         sys.exit(1 if should_fail(report, fail_on) else 0)
     except Exception as exc:
         _echo(f"deploy-guard error: {exc}", err=True)

@@ -39,3 +39,43 @@ def test_echo_falls_back_when_console_encoding_fails(monkeypatch: MonkeyPatch) -
     cli._echo("Deployment Readiness: \u274c FAIL")
     assert len(seen) == 2
     assert "Deployment Readiness:" in seen[-1]
+
+
+def test_md_format_with_output_writes_markdown_file(tmp_path) -> None:
+    out = tmp_path / "nested" / "report.md"
+    result = CliRunner().invoke(
+        cli.main,
+        ["scan", "--path", "demo", "--format", "md", "--output", str(out), "--no-llm"],
+    )
+    assert result.exit_code == 1
+    assert "Deployment Readiness" in out.read_text(encoding="utf-8")
+    assert "Deployment Readiness" not in result.output
+    assert f"Wrote Markdown report to {out}" in result.output
+
+
+def test_json_with_output_does_not_echo_report(tmp_path) -> None:
+    out = tmp_path / "nested" / "report.json"
+    result = CliRunner().invoke(
+        cli.main,
+        ["scan", "--path", "demo", "--format", "json", "--output", str(out), "--no-llm"],
+    )
+    assert result.exit_code == 1
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["summary"]["score"] == 100
+    assert '"findings"' not in result.output
+    assert f"Wrote JSON report to {out}" in result.output
+
+
+def test_both_with_output_writes_json_and_markdown_files(tmp_path) -> None:
+    out = tmp_path / "nested" / "report.json"
+    result = CliRunner().invoke(
+        cli.main,
+        ["scan", "--path", "demo", "--format", "both", "--output", str(out), "--no-llm"],
+    )
+    assert result.exit_code == 1
+    assert json.loads(out.read_text(encoding="utf-8"))["summary"]["score"] == 100
+    md = out.with_suffix(".md")
+    assert "Deployment Readiness" in md.read_text(encoding="utf-8")
+    assert "Deployment Readiness" not in result.output
+    assert f"Wrote JSON report to {out}" in result.output
+    assert f"Wrote Markdown report to {md}" in result.output
