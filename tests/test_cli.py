@@ -21,7 +21,7 @@ def test_rules_list_has_builtin_rules() -> None:
     result = CliRunner().invoke(cli.main, ["rules", "list"])
     assert result.exit_code == 0
     lines = [line for line in result.output.splitlines() if line.strip()]
-    assert len(lines) == 20
+    assert len(lines) == 21
     assert lines[0].startswith("K8S-SEC-001\thigh\t")
 
 

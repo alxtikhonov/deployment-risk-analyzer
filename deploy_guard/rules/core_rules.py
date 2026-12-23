@@ -33,6 +33,17 @@ def _res(doc: dict[str, Any]) -> str:
     return str(name)
 
 
+def _host_namespace_findings(context: Any, meta: RuleMeta) -> list[Finding]:
+    findings: list[Finding] = []
+    for doc in _workload_docs(context.docs):
+        pod_spec = doc.get("spec", {}).get("template", {}).get("spec", {})
+        if any(pod_spec.get(flag) is True for flag in ("hostNetwork", "hostPID", "hostIPC")):
+            findings.append(
+                _mk(meta, doc["__file"], _res(doc), "hostNetwork, hostPID or hostIPC is enabled")
+            )
+    return findings
+
+
 def build_registry() -> RuleRegistry:
     reg = RuleRegistry()
 
@@ -45,6 +56,8 @@ def build_registry() -> RuleRegistry:
          lambda c, m: [_mk(m, d["__file"], _res(d), "automountServiceAccountToken not disabled") for d in _workload_docs(c.docs) if d.get("spec", {}).get("template", {}).get("spec", {}).get("automountServiceAccountToken") is not False]),
         (RuleMeta("K8S-SEC-004", "Ingress without TLS", Severity.HIGH, "Kubernetes Security", 8, "no tls", "Configure TLS section", ["https://kubernetes.io/docs/concepts/services-networking/ingress/"]),
          lambda c, m: [_mk(m, d["__file"], _res(d), "Ingress has no TLS") for d in c.docs if d.get("kind") == "Ingress" and not d.get("spec", {}).get("tls")]),
+        (RuleMeta("K8S-SEC-005", "Host namespaces enabled", Severity.HIGH, "Kubernetes Security", 12, "host namespace", "Remove hostNetwork, hostPID and hostIPC unless required", ["https://kubernetes.io/docs/concepts/security/pod-security-standards/"]),
+         _host_namespace_findings),
         (RuleMeta("K8S-REL-001", "Missing readiness probe", Severity.HIGH, "Kubernetes Reliability", 8, "no readiness", "Add readinessProbe", ["https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"]),
          lambda c, m: [_mk(m, d["__file"], _res(d), "No readinessProbe in pod spec") for d in _workload_docs(c.docs) if "readinessProbe" not in str(d)]),
         (RuleMeta("K8S-REL-002", "Missing liveness probe", Severity.MEDIUM, "Kubernetes Reliability", 6, "no liveness", "Add livenessProbe", ["https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"]),

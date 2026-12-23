@@ -36,7 +36,7 @@ code to an external model by default. Teams need a tool that:
 
 1. Detects Kubernetes, Helm, and Terraform inputs in a directory.
 2. Loads YAML manifests and HCL blocks with safe local parsers and fallbacks.
-3. Runs 20 deterministic rules covering Kubernetes security, reliability, and
+3. Runs 21 deterministic rules covering Kubernetes security, reliability, and
    scalability, Terraform security and blast radius, and supply-chain hygiene.
 4. Computes an aggregate risk score from `0` to `100`, with a per-category
    impact breakdown.
@@ -121,7 +121,7 @@ full rule table, and component responsibilities are documented in
 
 - **Mixed-project static scanning** with project-type detection for Kubernetes
   YAML, Helm chart templates at the scan root, and Terraform HCL.
-- **20 deterministic built-in rules** across six categories, each with a
+- **21 deterministic built-in rules** across six categories, each with a
   severity, fixed score impact, remediation text, and reference links.
 - **Explainable scoring** — `score = min(100, sum of finding impacts)` with an
   uncapped per-category breakdown and a configurable pass threshold.
@@ -144,7 +144,7 @@ full rule table, and component responsibilities are documented in
   slashes, and the CLI degrades gracefully when a Windows console cannot encode
   status characters.
 
-The **20 built-in rules** are:
+The **21 built-in rules** are:
 
 | Category | Rules |
 |---|---|

@@ -102,7 +102,7 @@ Each finding carries `rule_id`, `title`, `severity`, `category`,
 ## Other commands to try
 
 ```bash
-# Human-readable list of the 20 built-in rules
+# Human-readable list of the 21 built-in rules
 python -m deploy_guard rules list
 
 # JSON-only output (instead of echoing, --output writes the report to a file)

@@ -19,7 +19,7 @@ Markdown reports. There is no database, server, or cloud API dependency.
 | `deploy_guard/scanners/k8s.py` | Loads Kubernetes YAML documents with PyYAML; falls back to a line-based parser. |
 | `deploy_guard/scanners/helm.py` | Loads Helm template files that do not contain `{{ ... }}` template syntax. |
 | `deploy_guard/scanners/terraform.py` | Loads `.tf` files with `python-hcl2`; keeps the raw text as a fallback. |
-| `deploy_guard/rules/core_rules.py` | Defines the 20 built-in rules and registers them in `build_registry()`. |
+| `deploy_guard/rules/core_rules.py` | Defines the 21 built-in rules and registers them in `build_registry()`. |
 | `deploy_guard/rules/engine.py` | `RuleRegistry` runs rules; `score_from_findings()` computes the score and category breakdown. |
 | `deploy_guard/reporting/` | Builds the JSON payload and renders the Markdown report. |
 | `deploy_guard/llm/providers.py` | `dummy`, `openai`, and `ollama` summary providers. |
@@ -134,7 +134,7 @@ pushes to `main` and on pull requests.
 
 ## Built-in rules
 
-There are 20 rules. Detection is static and intentionally explainable; most
+There are 21 rules. Detection is static and intentionally explainable; most
 Kubernetes checks inspect loaded YAML structures and most Terraform checks
 inspect parsed blocks and their text representation.
 
