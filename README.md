@@ -177,6 +177,16 @@ their fixed impacts are in
 
 Requirements: Python 3.12 or newer, Git, and (optionally) Docker or GNU Make.
 
+Install from PyPI (the distribution is `oskerine-deploy-guard`; the CLI command stays `deploy-guard`):
+
+```bash
+pip install oskerine-deploy-guard
+# or run without installing
+uvx --from oskerine-deploy-guard deploy-guard --help
+```
+
+From a source checkout:
+
 ```bash
 git clone https://github.com/alxtikhonov/deployment-risk-analyzer.git
 cd deployment-risk-analyzer
